@@ -30,8 +30,14 @@ Original Task: {task}
 
 Steps Executed: {len(steps_executed)} steps completed
 
-Results Summary:
-{json.dumps(simplified_results, indent=2)[:1500]}
+Results Data:
+{json.dumps(simplified_results, indent=2)[:2000]}
+
+Your job is to create a human-readable summary that includes the ACTUAL DATA from the results.
+For example:
+- If task asks for temperature, include "The temperature in Delhi is 25°C"
+- If task asks for repositories, include repository names and details
+- If task asks for weather forecast, include the actual forecast data
 
 Return ONLY a valid JSON object (no markdown, no code blocks) with this structure:
 {{
@@ -39,14 +45,15 @@ Return ONLY a valid JSON object (no markdown, no code blocks) with this structur
     "quality_score": 0.95,
     "missing_data": [],
     "errors": [],
-    "recommendations": ["suggestion 1", "suggestion 2"],
-    "formatted_summary": "Brief summary of what was accomplished"
+    "recommendations": ["suggestion 1"],
+    "formatted_summary": "Include the ACTUAL data values from results here, not just what was done"
 }}
 
 Requirements:
 - All string values must be properly escaped
 - Use double quotes only
 - No line breaks inside strings
+- Include actual data values in formatted_summary
 - Return ONLY the JSON object"""
 
         try:
@@ -110,6 +117,7 @@ Requirements:
         if 'tool_results' in results:
             simplified['tools_used'] = list(results['tool_results'].keys())
             simplified['result_count'] = sum(len(v) for v in results['tool_results'].values())
+            simplified['actual_results'] = results['tool_results']
         
         if 'errors' in results:
             simplified['errors'] = results['errors']
